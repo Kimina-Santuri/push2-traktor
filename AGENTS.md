@@ -183,3 +183,26 @@ Run `tests/sim_quad.py` after any change to `push_quad.py`, `push_bridge.py` or 
 - The 2026-11-02 FX-per-deck and monochrome screen work above, plus `now_playing.py`, pushed at the user's request ("update everything on the github"). Before pushing, `tests/sim_quad.py` passed all 30 checks.
 - `now_playing.py` (not noted before): track titles via Traktor's Broadcasting. A stand-in Icecast server on 127.0.0.1:8000 (mount /traktor) keeps only the stream's track tags and drops the audio; `push_quad.py` starts it and shows titles per deck. Traktor setup is in the module's docstring. Not verified in Traktor or on the hardware.
 - Still not verified: everything marked NOT verified in the FX entry (tsi re-import, 4 FX units, hardware), and the cheat sheet hasn't been updated for the per-deck FX.
+
+## 2026-11-08: libusb context leak in the screen thread
+
+- `Screen.connect()` made a new pyusb libusb backend (a new libusb context) on every 2 s
+  retry and never freed it. With the Push unplugged for hours that piled up, and it
+  appeared to stall another USB audio device (an Akai EIE Pro being driven by
+  `~/Documents/eie-pro-mac`): its streams stopped within ~2 s on every run, and were
+  rock solid with the bridge paused or freshly restarted.
+- Fix: the backend is created once and kept on the `Screen` (`self.backend`).
+- Verified: simulator passes; `connect()` with no Push returns False and reuses the same
+  backend on retry; installed to `~/Library/Application Support/Push2TraktorBridge` and the
+  LaunchAgent restarted. Not verified: with the Push plugged in (screen reconnect), and
+  whether a long-running fixed bridge leaves the EIE Pro alone (needs hours).
+- Not committed yet.
+
+## 2026-11-27: no stray MIDI into Ableton while Traktor is closed
+
+- User report: "random midi" reaching tracks in Ableton. Cause: the "Push2 Traktor Bridge" virtual port was the only MIDI source on the Mac, and with Traktor closed the bridge asked for Traktor's state (`SEND_STATE`, channel 5, note 14 = D0, on then off) every 2 s forever. Ableton lists the port as an input, so armed tracks on "All Ins" got the notes. Measured: 10 messages in 10 s.
+- User's fix in Ableton: Settings → Link, Tempo & MIDI, Track/Remote off for Push2 Traktor Bridge.
+- Bridge fix: `push_bridge.traktor_running()` (pgrep for "Traktor Pro", checked at most every 2 s; assumes running if pgrep fails) gates the state request in both `push_bridge.py` and `push_quad.py`. `tests/sim_quad.py` stubs it to True.
+- Verified: simulator 30/30 PASS. Copied `push_bridge.py` and `push_quad.py` to the install folder and restarted the login item (`launchctl kickstart -k`). With Traktor closed: 0 messages in 10 s.
+- NOT verified: with Traktor open (it should get its state request within ~2 s of starting, as before) and on the Push hardware. Not committed (the 2026-11-08 libusb fix is also still uncommitted).
+- Remaining traffic when Traktor is open is normal mapping traffic on the same port. Keep the port's Track/Remote off in Ableton.

@@ -173,12 +173,15 @@ class Screen(threading.Thread):
         import usb.backend.libusb1
         import usb.core
         import usb.util
-        backend = None
-        for path in LIBUSB:
-            backend = usb.backend.libusb1.get_backend(find_library=lambda _, p=path: p)
-            if backend:
-                break
-        dev = usb.core.find(idVendor=0x2982, idProduct=0x1967, backend=backend)
+        # One libusb context for the life of the bridge: making a new one on every
+        # 2 s retry leaked contexts, and after a few hours the pile-up appeared to stall
+        # other USB audio devices' streams (seen with an Akai EIE Pro, 2026-11-08).
+        if getattr(self, "backend", None) is None:
+            for path in LIBUSB:
+                self.backend = usb.backend.libusb1.get_backend(find_library=lambda _, p=path: p)
+                if self.backend:
+                    break
+        dev = usb.core.find(idVendor=0x2982, idProduct=0x1967, backend=self.backend)
         if dev is None:
             return False
         usb.util.claim_interface(dev, 0)

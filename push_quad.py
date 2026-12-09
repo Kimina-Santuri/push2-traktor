@@ -19,6 +19,7 @@ import time
 import mido
 
 import contract as K
+import push_bridge
 from push_bridge import (Bridge, PAD0, CC_SHIFT, CC_LOWER, CC_UPPER, CC_ENC, CC_MASTER_ENC,
                          SYSEX_HDR, COLORS, DECK_COLORS, STEM_COLORS, FX_COLORS, HOTCUE_COLORS,
                          find_port)
@@ -369,7 +370,7 @@ class QuadBridge(Bridge):
                 if not self.no_titles:
                     self.ensure_broadcast()
                 self.ensure_fx()
-                if not self.state and now - asked > 2:
+                if not self.state and now - asked > 2 and push_bridge.traktor_running():
                     self.press(K.GLOBAL_CH, K.SEND_STATE)
                     asked = now
                 self.render()

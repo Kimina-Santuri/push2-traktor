@@ -8,6 +8,7 @@ import contract as K
 import push_bridge
 import push_quad
 push_bridge.PORT_NAME = "Push2 Quad Test"      # don't collide with a running bridge
+push_bridge.traktor_running = lambda: True    # the fake Traktor below stands in for a running one
 mido.set_backend("mido.backends.rtmidi")
 # fake Push: bridge reads our output, writes to our input
 from_bridge = []

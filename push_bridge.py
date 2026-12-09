@@ -8,12 +8,35 @@ It opens a virtual MIDI port called "Push2 Traktor Bridge" that the
 generated "Push2 Bridge.tsi" talks to. Quit Ableton Live first.
 """
 import argparse
+import subprocess
 import threading
 import time
 
 import mido
 
 import contract as K
+
+
+_traktor_seen = [0.0, False]
+
+
+def traktor_running():
+    """True while Traktor Pro is open. Checked at most every 2 s.
+
+    Until Traktor answers, the bridges ask it for its state every 2 s on their virtual port. Ableton
+    lists that port as a MIDI input too, so with Traktor closed the asks reached armed tracks as stray
+    notes (channel 5, D0). Only ask while Traktor is actually running.
+    """
+    now = time.monotonic()
+    if now - _traktor_seen[0] > 2:
+        _traktor_seen[0] = now
+        try:
+            _traktor_seen[1] = subprocess.run(["/usr/bin/pgrep", "-q", "-i", "-f", "Traktor Pro"],
+                                              timeout=2).returncode == 0
+        except Exception:
+            _traktor_seen[1] = True        # can't tell: behave as before
+    return _traktor_seen[1]
+
 
 PORT_NAME = "Push2 Traktor Bridge"
 
@@ -423,7 +446,7 @@ class Bridge:
         asked = 0.0
         try:
             while True:
-                if not self.state and time.monotonic() - asked > 2:
+                if not self.state and time.monotonic() - asked > 2 and traktor_running():
                     self.press(K.GLOBAL_CH, K.SEND_STATE)       # until Traktor answers, ask for every LED state
                     asked = time.monotonic()
                 self.render()
