@@ -206,3 +206,10 @@ Run `tests/sim_quad.py` after any change to `push_quad.py`, `push_bridge.py` or 
 - Verified: simulator 30/30 PASS. Copied `push_bridge.py` and `push_quad.py` to the install folder and restarted the login item (`launchctl kickstart -k`). With Traktor closed: 0 messages in 10 s.
 - NOT verified: with Traktor open (it should get its state request within ~2 s of starting, as before) and on the Push hardware. Not committed (the 2026-11-08 libusb fix is also still uncommitted).
 - Remaining traffic when Traktor is open is normal mapping traffic on the same port. Keep the port's Track/Remote off in Ableton.
+
+## 2026-12-17: release with one zip (user's request)
+
+- Release `v1.0.0` has `Push2-Traktor.zip` = `git archive` of the tagged commit (folder `push2-traktor/`, no .tsi: they are built on
+  each Mac by `install.sh`, which needs no git). README's Install now starts from the zip; the git way is kept.
+- New release: commit, then `git archive --prefix=push2-traktor/ -o Push2-Traktor.zip HEAD` and
+  `gh release create vX.Y.Z Push2-Traktor.zip`. Keep the asset name: kimina.co.ke links to `releases/latest/download/Push2-Traktor.zip`.

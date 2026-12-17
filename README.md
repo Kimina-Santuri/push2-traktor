@@ -10,11 +10,15 @@ its own can only switch controller LEDs on and off.
 
 You need macOS, Traktor Pro 4 (opened at least once), Python 3.9+ and a Push 2. For the screen: Homebrew (for libusb).
 
-```bash
-git clone https://github.com/Kimina-Santuri/push2-traktor.git
-cd push2-traktor
-./install.sh
-```
+1. **[Download Push2-Traktor.zip](https://github.com/Kimina-Santuri/push2-traktor/releases/latest/download/Push2-Traktor.zip)** and open it,
+   so you have a `push2-traktor` folder (in Downloads, unless you moved it).
+2. Open Terminal (Applications › Utilities) and paste:
+   ```bash
+   bash ~/Downloads/push2-traktor/install.sh
+   ```
+   If the folder is somewhere else, type `bash `, drag `install.sh` from the folder into Terminal, and press Return.
+
+With git instead: `git clone https://github.com/Kimina-Santuri/push2-traktor.git && cd push2-traktor && ./install.sh`.
 
 The installer:
 - puts the bridge in `~/Library/Application Support/Push2TraktorBridge`;
@@ -32,7 +36,7 @@ Then:
 The corners switch to the full layout as soon as Traktor answers.
 
 Options: `./install.sh --layout advanced` for the 8-column layout below, `--no-login-item`
-to start it yourself. `./uninstall.sh` removes everything.
+to start it yourself. `uninstall.sh` in the same folder removes everything (run it the same way).
 
 ## Four-deck layout (default)
 
@@ -100,11 +104,8 @@ Traktor straight to the Push weren't confirmed in testing; use the bridge for re
 
 ## Updating
 
-```bash
-cd push2-traktor
-git pull
-./install.sh
-```
+Download the zip again, replace the old `push2-traktor` folder with the new one and run `install.sh` the same way
+(with git: `git pull`, then `./install.sh`).
 
 Then in Traktor: Preferences → Controller Manager → select **Push 2 Bridge (smart LEDs)** → **Delete**, and
 **Import TSI** → `Push2 Bridge.tsi` from the Desktop again. Importing over the old device doesn't replace it.
